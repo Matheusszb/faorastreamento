@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+qa/
+.playwright-mcp/
+playwright-report/
+test-results/
+*.log
