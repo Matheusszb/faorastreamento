@@ -86,6 +86,30 @@ test("FAO LIVE preserva cada veículo, acompanha o mapa e registra os comandos",
   expect(await position()).toBe(stopped);
 });
 
+test("movimento reduzido mantém o trajeto ativo e o bloqueio para o veículo", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#fao-live");
+  const { phone, button, position, velocity } = demo(page);
+  await expect(phone.getByRole("status")).toHaveText("Em movimento");
+  await expect(velocity).not.toHaveText("0 km/h");
+  const initial = await position();
+  await expect.poll(position).not.toBe(initial);
+  await button("Bloquear moto na simulação").click();
+  await expect(phone.getByRole("status")).toHaveText("Veículo bloqueado");
+  await expect(velocity).toHaveText("0 km/h");
+  const locked = await position();
+  await page.waitForTimeout(700);
+  expect(await position()).toBe(locked);
+  await button("Desbloquear moto na simulação").click();
+  await expect(phone.getByRole("status")).toHaveText("Em movimento");
+  await expect.poll(position).not.toBe(locked);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const beforePreferenceChange = await position();
+  await expect.poll(position).not.toBe(beforePreferenceChange);
+});
+
 test("movimento padrão, velocidade variável, pausa do site e interação por toque", async ({
   browser,
   baseURL,

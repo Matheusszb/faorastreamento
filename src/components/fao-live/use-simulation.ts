@@ -86,7 +86,7 @@ export function useSimulation() {
       }
       const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
       last = now;
-      const moving = !frozen && !reduced && trip.mode === "moving";
+      const moving = !frozen && trip.mode === "moving";
       if (moving && delta) advance(trip, delta);
 
       // Update only three SVG attributes per frame. React handles the slower
@@ -155,7 +155,7 @@ export function useSimulation() {
     current,
     follow,
     toggleFollow,
-    frozen: frozen || reduced,
+    frozen,
     reduced,
     visible,
     changeMode,
