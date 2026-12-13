@@ -1,6 +1,6 @@
 export const vehicles = ["Moto", "Carro", "Caminhão"] as const;
 export type Vehicle = (typeof vehicles)[number];
-export type Mode = "moving" | "paused" | "locked";
+export type Mode = "moving" | "locked";
 
 // One SVG unit represents one simulated metre. The road out of each
 // junction names both the line on the map and the entry in the trip log.

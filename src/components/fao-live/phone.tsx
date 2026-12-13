@@ -6,7 +6,6 @@ import {
   BatteryFull,
   Check,
   CirclePause,
-  CirclePlay,
   History,
   KeyRound,
   LockKeyhole,
@@ -289,25 +288,6 @@ export function Phone() {
                   >
                     {locked ? <LockKeyholeOpen /> : <LockKeyhole />}
                     {locked ? "Desbloquear" : "Bloquear"}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={locked || frozen}
-                    title={
-                      frozen
-                        ? "Retome as animações do site para continuar"
-                        : undefined
-                    }
-                    aria-label={
-                      moving ? "Pausar movimento" : "Retomar movimento"
-                    }
-                    onClick={() => {
-                      setHistory(false);
-                      changeMode(moving ? "paused" : "moving");
-                    }}
-                  >
-                    {moving ? <CirclePause /> : <CirclePlay />}
-                    {moving ? "Pausar" : "Retomar"}
                   </button>
                   <button
                     ref={historyButton}

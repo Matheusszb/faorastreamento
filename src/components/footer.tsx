@@ -10,9 +10,9 @@ export function FinalCTA() {
       <div className="container">
         <Image
           className="cta-watermark"
-          src="/images/logo-fao.webp"
-          width={700}
-          height={309}
+          src="/images/simbolo-fao.webp"
+          width={500}
+          height={598}
           alt=""
           sizes="700px"
         />

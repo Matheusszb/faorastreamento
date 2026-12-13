@@ -48,12 +48,6 @@ export function useSimulation() {
     }
     function checkPreference() {
       setReduced(preference.matches);
-      if (preference.matches) {
-        for (const trip of Object.values(fleet.current)) {
-          if (trip.mode === "moving") trip.mode = "paused";
-        }
-      }
-      setCurrent((previous) => snapshot(fleet.current[previous.vehicle]));
     }
     const observer = new IntersectionObserver((entries) => {
       // Early anchor navigation can queue both the initial and scrolled
@@ -92,7 +86,7 @@ export function useSimulation() {
       }
       const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
       last = now;
-      const moving = !frozen && trip.mode === "moving";
+      const moving = !frozen && !reduced && trip.mode === "moving";
       if (moving && delta) advance(trip, delta);
 
       // Update only three SVG attributes per frame. React handles the slower
@@ -137,17 +131,12 @@ export function useSimulation() {
   function changeMode(next: Mode) {
     const trip = fleet.current[vehicle];
     startRecording(trip);
-    const previous = trip.mode;
     trip.mode = next;
     record(
       trip,
       next === "locked"
         ? "Veículo bloqueado"
-        : next === "paused"
-          ? "Movimento pausado"
-          : previous === "locked"
-            ? "Veículo desbloqueado"
-            : "Movimento retomado",
+        : "Veículo desbloqueado",
     );
     setCurrent(snapshot(trip));
   }
@@ -166,7 +155,7 @@ export function useSimulation() {
     current,
     follow,
     toggleFollow,
-    frozen,
+    frozen: frozen || reduced,
     reduced,
     visible,
     changeMode,

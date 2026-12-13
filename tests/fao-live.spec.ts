@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ reducedMotion: "no-preference" });
+
 function demo(page: Page) {
   const phone = page.getByRole("region", {
     name: /FAO LIVE • Demonstração interativa/,
@@ -18,13 +20,13 @@ test("FAO LIVE preserva cada veículo, acompanha o mapa e registra os comandos",
 }) => {
   const { phone, button, position, marker, velocity } = demo(page);
   await page.goto("/#fao-live");
-  await expect(button("Retomar movimento")).toBeVisible();
+  await expect(button("Retomar movimento")).toHaveCount(0);
+  await expect(button("Pausar movimento")).toHaveCount(0);
   await expect(button("Moto no FAO Live")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(phone.getByRole("status")).toHaveText("Veículo parado");
-  await button("Retomar movimento").click();
+  await expect(phone.getByRole("status")).toHaveText("Em movimento");
   await expect(velocity).not.toHaveText("0 km/h");
   const start = await position();
   await expect.poll(position).not.toBe(start);
@@ -35,7 +37,8 @@ test("FAO LIVE preserva cada veículo, acompanha o mapa e registra os comandos",
   ).toBeVisible();
   await expect(velocity).toHaveText("0 km/h");
   const locked = await position();
-  await expect(button("Retomar movimento")).toBeDisabled();
+  await page.waitForTimeout(700);
+  expect(await position()).toBe(locked);
 
   await button("Centralizar mapa no veículo").click();
   await expect(button("Mostrar trajeto completo")).toHaveAttribute(
@@ -60,7 +63,7 @@ test("FAO LIVE preserva cada veículo, acompanha o mapa e registra os comandos",
       "aria-pressed",
       "true",
     );
-    await expect(phone.getByRole("status")).toHaveText("Veículo parado");
+    await expect(phone.getByRole("status")).toHaveText("Em movimento");
     await expect.poll(position).not.toBe(locked);
   }
   await button("Moto no FAO Live").click();
@@ -69,18 +72,18 @@ test("FAO LIVE preserva cada veículo, acompanha o mapa e registra os comandos",
   await button("Desbloquear moto na simulação").click();
   await expect(phone.getByRole("status")).toHaveText("Em movimento");
   await expect.poll(position).not.toBe(locked);
-  await button("Pausar movimento").click();
+  await button("Bloquear moto na simulação").click();
   await expect(velocity).toHaveText("0 km/h");
-  const paused = await position();
+  const stopped = await position();
   await button("Histórico").click();
   const log = phone.getByRole("region", { name: "Histórico do trajeto" });
-  await expect(log).toContainText("Movimento pausado");
+  await expect(log).toContainText("Veículo bloqueado");
   await expect(log).toContainText("Veículo desbloqueado");
   await expect(log).toContainText("Posição registrada");
   await expect(log.locator("time").first()).toHaveText(/\d\d:\d\d:\d\d/);
   await page.keyboard.press("Escape");
   await expect(button("Histórico")).toBeFocused();
-  expect(await position()).toBe(paused);
+  expect(await position()).toBe(stopped);
 });
 
 test("movimento padrão, velocidade variável, pausa do site e interação por toque", async ({
@@ -123,12 +126,10 @@ test("movimento padrão, velocidade variável, pausa do site e interação por t
     await press("Bloquear moto na simulação");
     await expect(velocity).toHaveText("0 km/h");
     await press("Desbloquear moto na simulação");
-    await press("Pausar movimento");
-    await expect(phone.getByRole("status")).toHaveText("Veículo parado");
+    await expect(phone.getByRole("status")).toHaveText("Em movimento");
     await press("Histórico");
     await expect(button("Fechar histórico")).toBeVisible();
     await press("Voltar");
-    await press("Retomar movimento");
     await expect(phone.getByRole("status")).toHaveText("Em movimento");
   } finally {
     await page.close();
